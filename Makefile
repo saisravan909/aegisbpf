@@ -1,4 +1,4 @@
-.PHONY: all compile test demo reproduce clean
+.PHONY: all compile test demo verifier-check reproduce clean
 
 all: compile test
 
@@ -12,7 +12,11 @@ test:
 demo: compile
 	python3 -m testbed.bus_simulator --policy policies/spacecraft_thruster.mtl --frames 500 --inject-faults
 
-reproduce: compile test
+verifier-check: compile
+	mkdir -p benchmarks/plots
+	python3 -m benchmarks.verifier_check
+
+reproduce: compile test verifier-check
 	mkdir -p benchmarks/plots
 	python3 -m benchmarks.run_benchmarks --output benchmarks/plots/nfm2027_results.json
 
