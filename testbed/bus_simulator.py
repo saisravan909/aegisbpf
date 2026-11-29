@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 from compiler.codegen_bpf import parse_policy_file
 from oracle.reference_monitor import FlightFrame, ReferencePtMTLMonitor
-from shadow_sink import ShadowContainmentSink
+from testbed.shadow_sink import ShadowContainmentSink
 
 
 def run_simulation(policy_file: Path, total_frames: int, inject_faults: bool) -> None:
