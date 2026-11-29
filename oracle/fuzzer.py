@@ -1,6 +1,7 @@
 import argparse
 import random
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Callable, List, Sequence, Tuple
 
 from compiler.ast_nodes import (
@@ -121,11 +122,15 @@ def check_randomized_formula_equivalence(
     checked_steps = 0
     for f_idx in range(num_formulas):
         formula = generate_random_formula(rng, max_depth=3)
-        # Wrap as a rule so ReferencePtMTLMonitor evaluates the formula state machine
         rule_cls = type(formula).__name__
+        wrapped_rule = SimpleNamespace(
+            name=f"rand_{f_idx}_{rule_cls}",
+            spec=formula,
+            action="DROP",
+        )
         for _ in range(traces_per_formula):
             trace = _make_random_trace(rng, length=trace_len)
-            monitor = ReferencePtMTLMonitor([formula])
+            monitor = ReferencePtMTLMonitor([wrapped_rule])
             for step_idx, frame in enumerate(trace):
                 expected_bool = eval_direct_semantics(formula, trace, step_idx)
                 verdict, _ = monitor.step(frame)
