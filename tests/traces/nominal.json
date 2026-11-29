@@ -1,0 +1,5 @@
+[
+  {"ts_ns": 1000000000, "cmd_id": 10, "mode": 1, "thrust_ms": 0, "expected": "ALLOW"},
+  {"ts_ns": 1100000000, "cmd_id": 30, "mode": 1, "thrust_ms": 100, "expected": "ALLOW"},
+  {"ts_ns": 1200000000, "cmd_id": 20, "mode": 1, "thrust_ms": 0, "expected": "ALLOW"}
+]
