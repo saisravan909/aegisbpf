@@ -1,12 +1,16 @@
-﻿[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "aegisbpf"
 version = "0.1.0"
-description = "MTL policy compiler and reference monitor for eBPF"
+description = "Past-Time Metric Temporal Logic to Verified eBPF Runtime Assurance Compiler"
 readme = "README.md"
-license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Sai Sravan Cherukuri" },
+  { name = "Sai Saketh Cherukuri" }
+]
+dependencies = []
 
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
