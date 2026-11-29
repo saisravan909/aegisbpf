@@ -8,6 +8,7 @@ compile:
 
 test:
 	python3 -m oracle.fuzzer --traces 10000 --seed 42
+	python3 -m tests.run_traces
 
 demo: compile
 	python3 -m testbed.bus_simulator --policy policies/spacecraft_thruster.mtl --frames 500 --inject-faults
