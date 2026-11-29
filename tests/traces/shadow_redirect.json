@@ -1,0 +1,4 @@
+[
+  {"ts_ns": 1000000000, "cmd_id": 30, "mode": 1, "thrust_ms": 80, "expected": "ALLOW"},
+  {"ts_ns": 1010000000, "cmd_id": 30, "mode": 1, "thrust_ms": 80, "expected": "SHADOW_REDIRECT"}
+]
