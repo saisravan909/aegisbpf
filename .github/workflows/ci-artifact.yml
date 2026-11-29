@@ -1,10 +1,29 @@
-﻿name: CI Artifact
+name: Verification_CI
+
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+
 jobs:
-  verify:
+  verify-artifact:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install eBPF / Clang toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang llvm libbpf-dev linux-libc-dev
+      - name: Compile ptMTL Policy to eBPF C
+        run: make compile
+      - name: Compile Generated eBPF C to BPF Bytecode (clang -target bpf)
+        run: |
+          clang -O2 -g -target bpf -Ibuild -I/usr/include/$(uname -m)-linux-gnu \
+            -c build/aegis_monitor.bpf.c -o build/aegis_monitor.bpf.o
+      - name: Run Differential Oracle (10,000 Traces)
+        run: make test
+      - name: Run Flight-Bus Fault Containment Demo & Benchmarks
+        run: make demo && make reproduce
