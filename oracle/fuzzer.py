@@ -134,7 +134,7 @@ def check_randomized_formula_equivalence(
             for step_idx, frame in enumerate(trace):
                 expected_bool = eval_direct_semantics(formula, trace, step_idx)
                 verdict, _ = monitor.step(frame)
-                monitor_bool = verdict != "DROP"
+                monitor_bool = verdict != "ALLOW"
                 if expected_bool != monitor_bool:
                     raise AssertionError(
                         f"Formula #{f_idx} ({rule_cls}) step {step_idx}: "
