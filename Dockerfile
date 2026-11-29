@@ -25,6 +25,7 @@ COPY policies/ ./policies/
 COPY testbed/ ./testbed/
 COPY benchmarks/ ./benchmarks/
 COPY docs/ ./docs/
+COPY tests/ ./tests/
 
 RUN make compile
 
