@@ -1,3 +1,24 @@
-﻿define bus_voltage_safe:
-  G_[0, 500](bus_voltage >= 22.0 and bus_voltage <= 30.0)
+# Spacecraft Attitude & Thruster Bus Safety Policy (ptMTL)
+# Frame schema: { uint64_t ts_ns; uint32_t cmd_id; uint32_t mode; uint32_t thrust_ms; }
+# Modes: 0 = SAFE, 1 = NOMINAL, 2 = MANEUVER
+# Commands: 10 = HEARTBEAT, 20 = ATTITUDE_ADJ, 30 = THRUST_FIRE, 99 = OVERRIDE_DIAG
 
+RULE R1_SAFE_MODE_THRUST_LOCK:
+  SPEC: !(cmd_id == 30 && mode == 0)
+  ACTION: DROP
+  RATIONALE: "Prohibit thruster firing while spacecraft is in SAFE mode"
+
+RULE R2_THRUSTER_PULSE_BOUND:
+  SPEC: !(cmd_id == 30 && thrust_ms > 250)
+  ACTION: DROP
+  RATIONALE: "Enforce maximum single thruster pulse duration <= 250ms"
+
+RULE R3_DIAG_SEQUENCE_CONTAINMENT:
+  SPEC: !(cmd_id == 99 && PREV(cmd_id == 30))
+  ACTION: SHADOW_REDIRECT
+  RATIONALE: "Divert suspicious diagnostic override immediately following thruster fire into shadow sink"
+
+RULE R4_MIN_COOLDOWN_WINDOW:
+  SPEC: !(cmd_id == 30 && SINCE_WITHIN(cmd_id == 30, 50000000))
+  ACTION: SHADOW_REDIRECT
+  RATIONALE: "Enforce 50ms minimum cooldown between consecutive thruster firings; divert bursts to shadow sink"
