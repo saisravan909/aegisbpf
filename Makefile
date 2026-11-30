@@ -6,7 +6,7 @@ compile:
 	mkdir -p build
 	python3 -m compiler.cli compile policies/spacecraft_thruster.mtl -o build/
 
-test:
+test: compile
 	python3 -m oracle.fuzzer --traces 10000 --seed 42
 	python3 -m tests.run_traces
 
@@ -22,4 +22,6 @@ reproduce: compile test verifier-check
 	python3 -m benchmarks.run_benchmarks --output benchmarks/plots/nfm2027_results.json
 
 clean:
-	rm -rf build/ benchmarks/plots/*.json benchmarks/plots/*.csv __pycache__ */__pycache__
+	rm -rf build/ benchmarks/plots/*.json benchmarks/plots/*.csv
+	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
+	find . -type f -name "*.py[cod]" -delete
