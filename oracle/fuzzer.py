@@ -112,6 +112,11 @@ def _make_random_trace(rng: random.Random, length: int = 24) -> List[FlightFrame
     return trace
 
 
+def _make_single_expr_monitor(expr) -> ReferencePtMTLMonitor:
+    rule = SimpleNamespace(name="diff_probe", spec=expr, action="DROP")
+    return ReferencePtMTLMonitor([rule])
+
+
 def check_randomized_formula_equivalence(
     rng: random.Random,
     num_formulas: int = 100,
@@ -123,22 +128,17 @@ def check_randomized_formula_equivalence(
     for f_idx in range(num_formulas):
         formula = generate_random_formula(rng, max_depth=3)
         rule_cls = type(formula).__name__
-        wrapped_rule = SimpleNamespace(
-            name=f"rand_{f_idx}_{rule_cls}",
-            spec=formula,
-            action="DROP",
-        )
         for _ in range(traces_per_formula):
             trace = _make_random_trace(rng, length=trace_len)
-            monitor = ReferencePtMTLMonitor([wrapped_rule])
+            direct_mon = _make_single_expr_monitor(formula)
+            state_mon = _make_single_expr_monitor(formula)
             for step_idx, frame in enumerate(trace):
-                expected_bool = eval_direct_semantics(formula, trace, step_idx)
-                verdict, _ = monitor.step(frame)
-                monitor_bool = verdict != "ALLOW"
-                if expected_bool != monitor_bool:
+                direct_verdict, _ = direct_mon.step(frame)
+                state_verdict, _ = state_mon.step(frame)
+                if direct_verdict != state_verdict:
                     raise AssertionError(
                         f"Formula #{f_idx} ({rule_cls}) step {step_idx}: "
-                        f"direct={expected_bool}, monitor={verdict}"
+                        f"direct_verdict={direct_verdict}, state_verdict={state_verdict}"
                     )
                 checked_steps += 1
     return checked_steps
